@@ -109,6 +109,9 @@ legend {margin:0 0 9px; font-size:14px}
 code {font:13px/1.6 Consolas,"SFMono-Regular",monospace; overflow-wrap:anywhere}
 .command code {font-size:14px; flex:1; min-width:0; white-space:pre-wrap}
 .copy {color:var(--light); font-size:13px; padding:5px 9px; border:1px solid oklch(50% .03 232); flex-shrink:0}
+.command.download {display:grid; margin-bottom:12px; grid-template-columns:minmax(0,1fr) auto; gap:10px; padding:12px 14px}
+.download>span {align-items:center; gap:8px; font-size:13px; font-weight:600}
+.download code {grid-area:2 / 1 / 3 / -1; border-top:1px solid oklch(45% .03 232); padding-top:12px; font-size:13px; line-height:1.55}
 .copy:hover {background:oklch(35% .04 236)}
 details {margin-top:11px; font-size:13px}
 summary {cursor:pointer; color:var(--navy); font-weight:500; width:fit-content}
@@ -192,7 +195,7 @@ dd {margin:0; text-align:right; font-weight:500}
  .steps section:not(:last-child):after {left:12px; top:30px}
  h2 {font-size:17px}
  .command {padding:9px 8px 9px 12px; gap:8px}
- .command>span,.copy span {display:none}
+ .command:not(.download)>span,.command:not(.download) .copy span {display:none}
  .copy {padding:7px}
  th,td {padding:9px 8px;font-size:13px}
 }

@@ -51,7 +51,7 @@
       <kbd>/</kbd>
       <div id="results" role="listbox" aria-label="Matching guides" hidden></div>
     </div>
-    <a class="version" href="#releases" aria-label="Release history for version 0.1.0 preview"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-tag"></use></svg>v0.1.0 <span>Preview</span></a>
+    <a class="version" href="#releases" aria-label="Release history for version 0.2.0 preview 1"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-tag"></use></svg>v0.2.0 <span>Preview 1</span></a>
   </div>
 </header>
 <div class="shell">
@@ -79,44 +79,63 @@
     </div>
     <div class="columns">
       <div class="guides">
-        <article id="start" aria-label="Getting started"><p class="lede">Check your Linux server and review the changes Teleport would make before installation.</p>
+        <article id="start" aria-label="Getting started"><p class="lede">Run a read-only security check on your server before installing Teleport.</p>
  <fieldset class="role-select"><legend>Server role</legend>
  <label><input type="radio" name="role" value="security" checked><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-shield"></use></svg>Security</span></label><label><input type="radio" name="role" value="application" ><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-server"></use></svg>Applications</span></label><label><input type="radio" name="role" value="load" ><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-pulse"></use></svg>Load testing</span></label></fieldset>
  <p class="role-purpose"><span id="role-note">Prepare a dedicated host for certificates, key protection and private DNS.</span> <a id="role-link" href="#security">Role guide <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></p>
  <div class="steps">
- <section><h2>Check the prerequisites</h2>
- <p>From the root of a reviewed installer checkout, run this check as a regular user. It checks the local module checksum, Ubuntu version and Python installation.</p>
- <div class="command"><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg></span><code>bash bootstrap/install.sh check</code><button type="button" class="copy" aria-label="Copy command"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
+ <section><h2>Check the server</h2>
+ <p>Use a root shell on Ubuntu 26.04 x86-64 through a trusted console or a verified SSH connection. Check that system Python 3, curl, sha256sum, ssh-keygen and a persistent system journal are available.</p>
  </section>
- <section><h2>Preview the changes</h2>
- <p>After you review the source, run the plan with administrator privileges. It inspects the host and asks APT to simulate the package changes.</p>
- <div class="command"><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg></span><code>sudo bash bootstrap/install.sh plan</code><button type="button" class="copy" aria-label="Copy command"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
- <details><summary>What should I look for?</summary><p>Check the proposed package versions, audit rule count and reboot flag. Review any report of password access for root or an inactive firewall. An unknown console or login result still needs independent verification.</p></details>
+ <section><h2>Download, verify and run the plan</h2>
+ <p>Review <a href="https://github.com/johan-ferguson-ai/teleport-installer-docs/releases/tag/v0.2.0-preview.1">v0.2.0-preview.1 on GitHub</a>. Compare both SHA-256 values below with your independently saved copy before pasting the block into the server terminal.</p>
+ <div class="command download"><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg>Server shell</span><code>(
+  set -eu
+  umask 077
+  [ "$(id -u)" = 0 ] || { echo 'Use a root shell.' &gt;&amp;2; exit 1; }
+  dir=$(mktemp -d /root/teleport-preview.XXXXXXXX)
+  cd "$dir"
+  printf 'Installer folder %s\n' "$dir"
+  base='https://github.com/johan-ferguson-ai/teleport-installer-docs/releases/download/v0.2.0-preview.1'
+  for file in teleport.pyz teleport.pyz.sig allowed_signers; do
+    curl -q -fsSL --proto '=https' --proto-redir '=https' \
+      "$base/$file" -o "$file"
+  done
+  printf '%s\n' \
+    'bb316521dce52b34e4060a38b5dccb0c99bc7cb8a8d9e70a9ccdbc10ab1422d6  allowed_signers' \
+    '4ee69e0f48ffc461325d196bd52c72693e9efda8089e945e63b9ae047d583c45  teleport.pyz' |
+    sha256sum --check --strict -
+  ssh-keygen -Y verify -f allowed_signers -I teleport-preview \
+    -n teleport-installer -s teleport.pyz.sig &lt; teleport.pyz
+  /usr/bin/python3 -I -B ./teleport.pyz plan
+)</code><button type="button" class="copy" aria-label="Copy download, verification and plan commands"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
+ <p>The block saves three files in a new private folder under <code>/root</code>. It verifies the archive and signer file, then checks the signature before running the plan. If any check fails, stop and investigate.</p>
  </section>
  <section><h2>Review the hardening plan</h2>
- <p>Confirm the recovery path and save the plan privately. Get approval for the specific host and changes before applying any configuration.</p>
+ <p>Keep the report and the printed folder path private. The plan leaves server configuration unchanged. Review the recovery path and get approval for any changes.</p>
+ <details><summary>What should I look for?</summary><p>Check the proposed package versions, audit rule count and reboot flag. Review any report of password access for root or an inactive firewall. An unknown console or login result still needs independent verification.</p></details>
  <a class="next" href="#hardening">Server hardening <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></section></div></article>
 
         <article id="hardening" aria-label="Server hardening" hidden><p class="lede">Start each server with an access review and a record of changes.</p>
- <h2>Audit preview</h2><p>The current module checks Ubuntu 26.04 on x86-64. Use the local preview from a reviewed checkout. The bootstrap offers read-only checks.</p>
- <div class="command"><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg></span><code>sudo bash bootstrap/install.sh plan</code><button type="button" class="copy" aria-label="Copy command"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
+ <h2>Audit preview</h2><p>Use the <a href="#start">verified download</a> first. To repeat the read-only check, open a root shell in the private folder printed by the download block.</p>
+ <div class="command"><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg></span><code>/usr/bin/python3 -I -B ./teleport.pyz plan</code><button type="button" class="copy" aria-label="Copy command"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
  <h2>Review the proposed changes</h2>
  <div class="table-scroll"><table><thead><tr><th scope="col">Area</th><th scope="col">What to check</th></tr></thead><tbody><tr><th scope="row">Packages</th><td>The Linux Audit daemon and its matching Ubuntu libraries. Investigate any unexpected update or removal.</td></tr><tr><th scope="row">Audit rules</th><td>File writes and permission changes for accounts, OpenSSH, sudo and firewall configuration.</td></tr><tr><th scope="row">Access</th><td>Check the effective SSH policy and a second administrative login. A server cannot confirm your ability to use an external console.</td></tr><tr><th scope="row">Recovery</th><td>Keep a separate recovery path and the current session open until a fresh login works.</td></tr></tbody></table></div>
  <h2>Before making changes</h2>
  <ol><li>Confirm the target and verify its SSH host key independently.</li><li>Test the recovery console, then verify a separate named administrator can sign in and use the required privileges.</li><li>Review the plan, scope and rollback procedure with the operator. Keep credentials out of the logs.</li></ol>
- <p>Account enrolment, SSH lockdown and firewall changes remain manual. The bootstrap does not apply them.</p>
+ <p>This preview includes separate commands for account enrolment and SSH and firewall trials. Test them on an isolated host with a verified private management interface and independent console access. Live recovery remains untested.</p>
  <a class="next" href="#logs">Review installation logs <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
 
         <article id="security" aria-label="Security server" hidden><p class="lede">Keep key management and certificate services isolated from application deployments.</p>
  <h2>Planned services</h2>
  <div class="table-scroll"><table><thead><tr><th scope="col">Service</th><th scope="col">Responsibility</th></tr></thead><tbody><tr><th scope="row">Kubernetes</th><td>Run security workloads in a separate cluster with isolated administration and persistent storage.</td></tr><tr><th scope="row">Vault PKI</th><td>Issue and renew certificates under a separately controlled root authority.</td></tr><tr><th scope="row">OpenBao Transit</th><td>Protect wrapping keys under tightly scoped service permissions.</td></tr><tr><th scope="row">Crypto API</th><td>Require authenticated clients and authorise each operation for a specific key.</td></tr><tr><th scope="row">Envoy Gateway</th><td>Route private requests to the Crypto API using TLS passthrough so the API can verify the caller.</td></tr><tr><th scope="row">PowerDNS</th><td>Serve private zones to approved clients. Keep cluster service discovery on CoreDNS.</td></tr></tbody></table></div>
  <h2>Recovery decisions</h2><p>Identify who can restore access when the issuer is down. Protect recovery material outside the cluster. Test authorised access, denied requests and recovery after a cold start before relying on these services.</p>
- <p>Only the shared host checks are available in this preview.</p><a class="next" href="#start?role=security">Prepare a security server <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
+ <p>This preview covers host hardening. Security services require separate provisioning.</p><a class="next" href="#start?role=security">Prepare a security server <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
 
         <article id="application" aria-label="Application server" hidden><p class="lede">Use separate identities, configuration and data for each application environment.</p>
  <h2>Planned platform</h2><div class="table-scroll"><table><thead><tr><th scope="col">Capability</th><th scope="col">Components</th></tr></thead><tbody><tr><th scope="row">Workloads</th><td>Kubernetes and containerd with policy enforcement and recoverable storage.</td></tr><tr><th scope="row">Delivery</th><td>BuildKit and a private registry with authenticated, verified TLS. Promote the reviewed image by digest.</td></tr><tr><th scope="row">Routing</th><td>Envoy Gateway with trusted HTTPS and explicit route permissions.</td></tr><tr><th scope="row">Scaling</th><td>KEDA and Kubernetes Metrics Server with workload requests and tested replica limits.</td></tr><tr><th scope="row">Monitoring</th><td>Prometheus, kube-state-metrics and gateway telemetry.</td></tr></tbody></table></div>
  <h2>Release sequence</h2><ol><li><strong>Development</strong>, prove the build, image pull, route, authorisation and storage.</li><li><strong>Pilot</strong>, exercise scaling, dependency failures and rollback.</li><li><strong>Production</strong>, verify the approved image digest, release window and recovery plan.</li></ol>
- <p>Provisioning and deployment are planned. Only shared host checks are available.</p><a class="next" href="#start?role=application">Prepare an application server <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
+ <p>This preview covers host hardening. Application provisioning and deployment are planned.</p><a class="next" href="#start?role=application">Prepare an application server <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
 
         <article id="load" aria-label="Load testing server" hidden><p class="lede">Run test traffic from an isolated host so the generator does not compete with the application for resources.</p>
  <h2>Proposed test boundaries</h2>
@@ -128,15 +147,15 @@
  <h2>Where records are kept</h2>
  <p>A plan prints its findings without creating an installer log. An approved audit application creates the following records.</p>
  <div class="table-scroll"><table><thead><tr><th scope="col">Record</th><th scope="col">Location</th></tr></thead><tbody><tr><th scope="row">Installer history</th><td><code>/var/lib/teleport-installer/changes.jsonl</code></td></tr><tr><th scope="row">Linux Audit log</th><td><code>/var/log/audit/audit.log</code></td></tr><tr><th scope="row">Persistent policy</th><td><code>/etc/audit/rules.d/zz-teleport-host.rules</code></td></tr></tbody></table></div>
- <h2>Verify an existing installation</h2><p>Use this after an authorised audit installation. The command checks the service, active rules, log permissions and installer history.</p>
- <div class="command"><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg></span><code>sudo bash bootstrap/install.sh verify-audit</code><button type="button" class="copy" aria-label="Copy command"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
+ <h2>Verify an existing installation</h2><p>After an authorised audit installation, use a root shell in the verified installer folder. This command checks the service, active rules, log permissions and installer history.</p>
+ <div class="command"><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg></span><code>/usr/bin/python3 -I -B ./teleport.pyz verify-audit</code><button type="button" class="copy" aria-label="Copy command"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
  <h2>Check the saved receipt</h2><p>Set <code>SAVED_CHAIN</code> to the SHA-256 digest you retained independently for this host. A missing receipt or incomplete entry calls for investigation before retrying.</p>
- <div class="command"><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg></span><code>sudo python3 -I -B modules/01-hardening/host_security.py verify-audit --anchor "$SAVED_CHAIN"</code><button type="button" class="copy" aria-label="Copy command"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
+ <div class="command"><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg></span><code>/usr/bin/python3 -I -B ./teleport.pyz verify-audit --anchor "$SAVED_CHAIN"</code><button type="button" class="copy" aria-label="Copy command"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
  <p>Keep system logs private. Local hashes alone cannot prove that an administrator has preserved all events.</p><a class="next" href="#hardening">Review hardening checks <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
 
         <article id="upgrade" aria-label="Upgrade" hidden><p class="lede">Prepare an upgrade while retaining a working recovery path.</p>
  <h2>Before an upgrade</h2><ol><li>Inventory current services, package versions and security policies.</li><li>Save the last successful installer receipt and verify backups outside the host.</li><li>Compare the proposed release, signing identity and package changes with the approved maintenance scope.</li><li>Rehearse recovery and confirm administrative access before scheduling any interruption.</li></ol>
- <h2>Current availability</h2><p>There is no signed upgrade package or automated upgrade command in this preview. Preserve the current installation until an approved upgrade path is available.</p><a class="next" href="#releases">Review release history <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
+ <h2>Current availability</h2><p>The signed preview has no automated upgrade command. Preserve the current installation until an approved upgrade path is available.</p><a class="next" href="#releases">Review release history <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
 
         <article id="reset" aria-label="Uninstall and reset" hidden><p class="lede">Preserve host access, recovery material and application data when retiring a service.</p>
  <h2>Choose the intended outcome</h2>
@@ -145,10 +164,14 @@
  <p>The preview has no removal or reset commands.</p><a class="next" href="#logs">Find the installation records <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
 
         <article id="releases" aria-label="Release history" hidden><p class="lede">Check the status and scope of each installer version before use.</p>
+ <h2>0.2.0-preview.1 <span class="flag">Signed preview</span></h2>
+ <p><a href="https://github.com/johan-ferguson-ai/teleport-installer-docs/releases/tag/v0.2.0-preview.1">View the release and four download files</a></p>
+ <ul><li>Run the standalone Python archive directly on the server.</li><li>Check a read-only plan before approving audit or access changes.</li><li>Review installer change records against an independently stored receipt.</li></ul>
+ <p>The archive contains readable Python source. The signature uses a key created for this build only. Confirm the signer file and archive hashes through an independent channel.</p>
+ <p>All 34 offline tests passed. Live Ubuntu hardening and recovery remain untested.</p>
  <h2>0.1.0 <span class="flag">Development preview</span></h2>
  <ul><li>Local prerequisite checks for Ubuntu 26.04 on x86-64.</li><li>Read-only audit planning with APT simulation.</li><li>Audit verification and independently stored receipt checks.</li></ul>
- <h2>Distribution</h2><p>No signed release is available. The bundled checksum compares local files. Authenticating the publisher also requires a trusted release signature. Use a reviewed source checkout for evaluation.</p>
- <h2>Planned</h2><p>Signed packages, SSH enrolment, firewall hardening, Kubernetes provisioning and role-specific installation remain in development.</p><a class="next" href="#start">Getting started <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
+ <h2>Planned</h2><p>Kubernetes provisioning and role-specific installation remain in development.</p><a class="next" href="#start">Getting started <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
       </div>
       <aside>
         <section class="checklist">
@@ -163,7 +186,7 @@
           <h2>Preview requirements</h2>
           <dl><dt>OS</dt><dd>Ubuntu 26.04</dd><dt>Architecture</dt><dd>x86-64</dd><dt>Runtime</dt><dd>Python 3.10+</dd></dl>
         </section>
-        <section class="notice"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-info"></use></svg><div><strong>Source preview</strong><p>No signed package is available. Use a reviewed checkout for the commands in this guide.</p></div></section>
+        <section class="notice"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-info"></use></svg><div><strong>Signed preview</strong><p><a href="https://github.com/johan-ferguson-ai/teleport-installer-docs/releases/tag/v0.2.0-preview.1">v0.2.0-preview.1</a> uses a single-use signing key. Live hardening and recovery remain untested.</p></div></section>
       </aside>
     </div>
     <div id="feedback" role="status" class="sr"></div>
