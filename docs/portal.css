@@ -1,0 +1,219 @@
+/* A wide, daylight reading surface for operators working beside a terminal. */
+:root {
+  color-scheme: light;
+  --navy: #003049;
+  --accent: #f77f00;
+  --gold: #fcbf49;
+  --ink: oklch(25% .012 240);
+  --muted: oklch(44% .019 235);
+  --line: oklch(88% .01 235);
+  --silver: oklch(97.3% .005 235);
+  --paper: oklch(99.9% .001 235);
+  --selection: #e6ecef;
+  --hover: #d9e3e8;
+  --warm: #faf8f0;
+  --code: oklch(23% .035 236);
+  --light: oklch(98.4% .008 238);
+  --focus: oklch(45% .12 231);
+  --label: oklch(39% .025 240);
+  --width: 238px;
+  --height: 60px;
+  --gap: 40px;
+}
+* {box-sizing:border-box}
+[hidden]{display:none!important}
+body {margin:0; color:var(--ink); background:var(--paper); font: 14px/1.55 "Segoe UI",system-ui,sans-serif}
+h1,h2,p,ul,ol,dl,fieldset,legend {padding:0; margin:0}
+h1,h2,strong,b,th,legend {font-weight:600}
+a {color:var(--navy); text-decoration-thickness:1px; text-underline-offset:3px}
+a:hover {text-decoration:underline}
+button,input {color:inherit; font:inherit}
+button {border:0; border-radius:3px; background:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px; font-weight:500; padding:7px 12px; color:var(--navy)}
+button:hover {background:var(--hover)}
+button:active {background:var(--line)}
+:focus-visible {outline:2px solid var(--focus); outline-offset:3px}
+.top :focus-visible,.command :focus-visible {outline-color:var(--gold)}
+main:focus {outline:none}
+.icon {width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; flex:none; vertical-align:middle}
+.sprite {position:absolute}
+.toast {position:fixed; bottom:16px; right:16px; left:auto; max-width:calc(100% - 32px); padding:10px 16px; background:var(--navy); color:var(--light); border-radius:3px; z-index:8}
+.sr,.skip:not(:focus) {position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+.skip:focus {position:fixed; z-index:20; left:12px; top:12px; padding:4px 10px; background:var(--paper)}
+header {height:var(--height); display:flex; position:sticky; top:0; z-index:5; border-bottom:2px solid var(--accent); background:var(--paper)}
+.brand {display:flex; align-items:center; width:var(--width); padding:0 26px; flex:none}
+.brand img {width:142px; height:auto; max-width:100%; display:block}
+.menu {display:none}
+.top {display:flex; align-items:center; justify-content:space-between; gap:24px; padding:0 var(--gap); background:var(--navy); color:var(--light); flex:1; min-width:0}
+.product {font-size:18px; font-weight:600; letter-spacing:.1px}
+.search {display:flex; align-items:center; position:relative; width:min(40vw,432px); min-width:0; height:34px; background:oklch(95% .012 236); color:var(--muted); border-radius:3px}
+.search:focus-within {background:var(--paper); outline:2px solid var(--gold); outline-offset:1px}
+.search label {padding:0 0 0 12px; line-height:1}
+.search input {border:0; background:none; color:var(--ink); width:100%; min-width:0; padding:4px 10px; height:100%; font-size:13px}
+.search input:focus {outline:none}
+.search input::placeholder {color:var(--muted)}
+kbd {font:12px/18px Consolas,monospace; background:var(--paper); border:1px solid var(--line); border-radius:3px; padding:0 6px; margin-right:9px}
+.search:focus-within kbd {display:none}
+#results {position:absolute; inset:calc(100% + 9px) 0 auto 0; background:var(--paper); border:1px solid var(--line); box-shadow:0 10px 25px oklch(24% .03 235 / .15); padding:4px; max-height:60vh; overflow-y:auto}
+#results [role=option] {display:flex; align-items:center; gap:10px; padding:9px; color:var(--navy); cursor:pointer}
+#results [aria-selected=true],#results [role=option]:hover {background:var(--selection)}
+#results p {padding:9px}
+.version {display:flex; align-items:center; white-space:nowrap; gap:9px; font-size:13px; font-weight:600; color:var(--light); text-decoration:none}
+.version .icon {width:16px}
+.version span,.flag {display:inline-block; color:var(--navy); padding:2px 8px; border-radius:3px; font-size:12px; font-weight:600; background:var(--gold)}
+.shell {display:grid; grid-template-columns:var(--width) minmax(0,1fr)}
+nav {background:var(--silver); padding:28px 13px; border-right:1px solid var(--line); position:sticky; top:var(--height); height:calc(100dvh - var(--height)); overflow-y:auto}
+nav h2 {color:var(--muted); font-size:12px; letter-spacing:.03em; padding:0 13px 8px; margin-top:26px}
+nav h2:first-child {margin-top:0}
+nav a {display:flex; align-items:center; gap:11px; border-radius:3px; padding:10px 13px; min-height:41px; text-decoration:none; font-size:14px; color:var(--ink)}
+nav .icon {color:var(--navy); width:18px}
+nav a:hover {background:var(--selection); text-decoration:none}
+nav a[aria-current] {background:var(--gold); color:var(--navy); font-weight:600}
+main {min-width:0; width:100%; max-width:1280px; padding:24px var(--gap) 64px; justify-self:center}
+.crumbs {color:var(--muted); display:flex; gap:10px; align-items:center; font-size:13px}
+.crumbs a {text-decoration:none}
+.crumbs a:hover {text-decoration:underline}
+.heading {display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 0 17px; border-bottom:1px solid var(--line)}
+h1 {display:flex; align-items:center; gap:12px; color:var(--navy); letter-spacing:-.025em; line-height:1.25; font-size:28px}
+h1 .icon {width:28px; height:28px; stroke-width:1.55}
+.actions {display:flex; align-items:center; gap:8px}
+.actions button {font-size:13px; background:var(--selection); min-height:33px}
+.actions button:hover {background:var(--hover)}
+.actions .icon,.copy .icon,.next .icon,.role-purpose .icon,#clear .icon {width:16px;height:16px}
+.columns {display:grid; grid-template-columns:minmax(0,1fr) 270px; gap:clamp(32px,4.6vw,76px); padding-top:22px}
+.guides,article,aside {min-width:0}
+.lede {font-size:16px; line-height:1.55; color:var(--label); margin:0 0 24px}
+p,ol,ul {max-width:74ch}
+p+p,p+ol,p+ul {margin-top:12px}
+h2,legend {font-size:18px; line-height:1.4; color:var(--navy); letter-spacing:-.01em}
+article h2 {margin:28px 0 8px}
+article .lede+h2 {margin-top:20px}
+fieldset {border:none; min-width:0}
+legend {margin:0 0 9px; font-size:14px}
+.role-select {display:flex; flex-wrap:wrap; gap:8px}
+.role-select label {position:relative; cursor:pointer}
+.role-select input {opacity:0; position:absolute; width:1px; height:1px}
+.role-select label span {display:flex; align-items:center; justify-content:center; gap:8px; padding:9px 15px; font-size:14px; font-weight:500; border:1px solid var(--line); color:var(--navy); border-radius:3px}
+.role-select input:focus-visible+span {outline:2px solid var(--focus); outline-offset:3px}
+.role-select label:hover span {background:var(--silver)}
+.role-select input:checked+span {background:var(--navy); border-color:var(--navy); color:var(--light)}
+.role-select input:checked+span .icon {color:var(--gold)}
+.role-purpose {font-size:13px; color:var(--muted); margin:12px 0 24px}
+.role-purpose a {margin-left:4px; white-space:nowrap; font-weight:600}
+.steps {counter-reset:guide; padding-top:4px; border-top:1px solid var(--line)}
+.steps section {position:relative; padding:0 0 0 41px; margin:22px 0 26px; counter-increment:guide}
+.steps h2 {margin:0 0 6px}
+.steps section:before {content:counter(guide); border-radius:50%; display:grid; place-items:center; background:var(--selection); color:var(--navy); font-weight:600; width:28px; height:28px; position:absolute; inset:0 auto auto 0; font-variant-numeric:tabular-nums}
+.steps section:not(:last-child):after {content:""; position:absolute; left:14px; width:1px; top:34px; bottom:-20px; background:var(--line)}
+.command {background:var(--code); color:var(--light); display:flex; align-items:center; gap:12px; border-radius:4px; padding:10px 10px 10px 16px; margin-top:13px}
+.command>span {color:var(--gold); display:flex}
+code {font:13px/1.6 Consolas,"SFMono-Regular",monospace; overflow-wrap:anywhere}
+.command code {font-size:14px; flex:1; min-width:0; white-space:pre-wrap}
+.copy {color:var(--light); font-size:13px; padding:5px 9px; border:1px solid oklch(50% .03 232); flex-shrink:0}
+.copy:hover {background:oklch(35% .04 236)}
+details {margin-top:11px; font-size:13px}
+summary {cursor:pointer; color:var(--navy); font-weight:500; width:fit-content}
+details p {margin-top:8px; color:var(--muted)}
+.next {display:inline-flex; align-items:center; gap:9px; text-decoration:none; font-weight:600; margin-top:15px; padding:8px 14px; background:var(--selection); border-radius:3px}
+.next:hover {background:var(--hover); text-decoration:none}
+.table-scroll {overflow-x:auto; margin:14px 0 22px}
+table {border-collapse:collapse; width:100%; font-size:14px}
+th,td {text-align:left; padding:12px 14px; vertical-align:top; border-bottom:1px solid var(--line)}
+thead {background:var(--warm)}
+tbody th {width:30%; color:var(--navy)}
+ol,ul {padding-left:22px}
+li {padding:3px 0 5px 3px}
+.flag {margin-left:6px; vertical-align:middle}
+aside {border-left:1px solid var(--line); padding-left:26px; align-self:start}
+aside h2 {display:flex; align-items:center; gap:9px; font-size:16px}
+.counter {margin:14px 0 7px; font-size:13px; color:var(--muted)}
+#count {color:var(--navy); font-weight:600}
+progress {height:5px; width:100%; display:block; border:0; border-radius:3px; overflow:hidden; appearance:none; background:var(--selection); color:var(--navy)}
+progress::-webkit-progress-bar {background:var(--selection)}
+progress::-webkit-progress-value {background:var(--navy)}
+progress::-moz-progress-bar {background:var(--navy)}
+#checks {margin:12px 0 10px}
+#checks label {cursor:pointer; display:flex; align-items:flex-start; gap:10px; padding:7px 0; font-size:13px; line-height:1.45}
+#checks input {width:16px; height:16px; flex:none; margin:2px 0 0; accent-color:var(--navy); cursor:pointer}
+small {display:block; font-size:12px; color:var(--muted)}
+#clear {font-size:12px; margin-top:7px; padding:4px 6px}
+.specs {border-top:1px solid var(--line); padding-top:21px; margin-top:22px}
+dl {display:grid; grid-template-columns:1fr auto; font-size:13px; gap:9px; margin-top:14px}
+dt {color:var(--muted)}
+dd {margin:0; text-align:right; font-weight:500}
+.notice {display:flex; gap:10px; background:var(--warm); border:1px solid oklch(89% .05 86); border-radius:4px; padding:14px; margin-top:23px; color:var(--navy); font-size:13px}
+.notice .icon {margin-top:1px; width:17px}
+.notice p {margin-top:4px; color:var(--label)}
+@media(max-width:1199px){
+ :root {--width:216px;--gap:24px}
+ .columns {grid-template-columns:minmax(0,1fr) 232px; gap:26px}
+ aside {padding-left:18px}
+ nav {padding-inline:8px}
+ .role-select label span {padding:8px 11px}
+ .command code {font-size:13px}
+}
+@media(max-width:1000px){
+ .columns {grid-template-columns:minmax(0,1fr); gap:16px}
+ aside {display:grid; grid-template-columns:1fr 1fr; column-gap:32px; align-items:start; border:0; border-top:1px solid var(--line); padding:22px 0 0}
+ .checklist {grid-row:span 2}
+ .specs {border:0; margin-top:0; padding-top:0}
+ .notice {margin-top:14px}
+ .top {gap:14px}
+ .product {display:none}
+ .search {width:100%; max-width:380px}
+}
+@media(max-width:759px){
+ :root {--height:54px;--gap:16px}
+ .shell {display:block}
+ .menu {display:flex; width:42px; padding:8px}
+ .menu .icon {width:22px;height:22px}
+ .brand {width:122px; padding:0 14px 0 2px}
+ .top {padding:0 12px}
+ .search {max-width:unset}
+ .version {display:none}
+ kbd {display:none}
+ #results {position:fixed;inset:var(--height) 8px auto 8px}
+ nav {display:none; position:fixed; z-index:4; left:0; width:255px; padding-top:17px}
+ nav.open {display:block}
+ .shade {background:oklch(17% .03 235 / .25); position:fixed; z-index:3; inset:var(--height) 0 0}
+ main {padding-top:16px}
+ .heading {padding:12px 0;gap:8px}
+ h1 {font-size:23px; gap:9px}
+ h1 .icon {width:23px;height:23px}
+ .actions {gap:5px}
+ .actions button {width:32px; padding:4px}
+ .actions button span {display:none}
+ .columns {padding-top:15px}
+ .lede {font-size:15px; margin-bottom:18px}
+ .role-select {gap:5px}
+ .role-select label {flex:1}
+ .role-select label span {height:100%; flex-direction:column; font-size:12px; padding:7px 4px; gap:4px; text-align:center}
+ .steps section {padding-left:32px}
+ .steps section:before {width:24px; height:24px; font-size:13px}
+ .steps section:not(:last-child):after {left:12px; top:30px}
+ h2 {font-size:17px}
+ .command {padding:9px 8px 9px 12px; gap:8px}
+ .command>span,.copy span {display:none}
+ .copy {padding:7px}
+ th,td {padding:9px 8px;font-size:13px}
+}
+@media(max-width:520px){
+ aside {display:block}
+ .specs {margin-top:22px}
+ .notice {margin-top:21px}
+ .version {display:none}
+}
+@media(max-width:370px){
+ .brand {width:108px}
+ .search input {font-size:12px; padding-left:6px}
+ .search label {padding-left:7px}
+ .role-select label span {font-size:11px}
+ .heading h1 .icon {display:none}
+}
+@media print {
+ header,nav,.shade,.copy,.crumbs,.actions,#clear,.skip,.next,.role-select label:has(input:not(:checked)) {display:none!important}
+ .shell,.columns,aside {display:block}
+ main {padding:0}
+ aside {border:0;padding-left:0}
+ .command,.role-select input:checked+span {border:1px solid var(--line); background:transparent; color:var(--ink)}
+ .steps section,table,.command {break-inside:avoid}
+}

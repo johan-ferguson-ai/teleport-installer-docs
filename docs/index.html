@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Prepare a Linux server for Teleport. Check prerequisites, review audit changes and verify installer logs.">
+<title>Getting started · Teleport Installer</title>
+<link rel="icon" href="./icon.png">
+<link rel="stylesheet" href="./portal.css">
+<script src="./portal.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to guide</a>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="sprite" aria-hidden="true">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10h-6v-7H9v7H3z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 3.5 5.5V11c0 5 4.5 9 8.5 11 4-2 8.5-6 8.5-11V5.5L12 2Z"/><path d="m8 11 3 3 5-5"/></symbol>
+<symbol id="i-harden" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v3"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm9 5-9 5-9-5m9 5v10M7.5 4.5l9 5"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/><path d="M7 6.5h.01M7 17.5h.01M11 6.5h6m-6 11h6"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 13h5l3-9 4 16 3-9 2 2h3"/></symbol>
+<symbol id="i-logs" viewBox="0 0 24 24"><path d="M6 2h9l4 4v16H5V2h1Zm8 0v5h5m-10 4h6m-6 4h6m-6 3h3"/></symbol>
+<symbol id="i-upgrade" viewBox="0 0 24 24"><path d="M12 17V3m6 6-6-6-6 6M4 15v6h16v-6"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1.3 7"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12z"/><circle cx="8" cy="8" r="1.35"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4M8 10l-3 3a4.3 4.3 0 1 0 6 6l3-3m2-2 3-3a4.3 4.3 0 1 0-6-6l-3 3"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="i-glass" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15.2 15.2 6 6"/></symbol>
+<symbol id="i-tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m8-1h8"/></symbol>
+<symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M9 5H5v16h14V5h-4M8 5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2H8z"/><path d="m9 14 2 2 4-5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7v.2"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5m-9 3-2 2 2 2m4-4 2 2-2 2"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3"/><path d="M6 14h12v7H6zM17 11h1"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+</svg>
+<header>
+  <button class="menu" type="button" aria-label="Navigation" aria-controls="navigation" aria-expanded="false"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-menu"></use></svg></button>
+  <a class="brand" href="#start" aria-label="Teleport Installer home"><img alt="Teleport" src="./teleport.png" width="142" height="24"></a>
+  <div class="top">
+    <span class="product">Installer</span>
+    <div class="search">
+      <label for="query"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-glass"></use></svg><span class="sr">Search guides</span></label>
+      <input type="search" id="query" placeholder="Search guides" autocomplete="off" spellcheck="false" aria-controls="results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+      <kbd>/</kbd>
+      <div id="results" role="listbox" aria-label="Matching guides" hidden></div>
+    </div>
+    <a class="version" href="#releases" aria-label="Release history for version 0.1.0 preview"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-tag"></use></svg>v0.1.0 <span>Preview</span></a>
+  </div>
+</header>
+<div class="shell">
+  <div class="shade" hidden></div>
+  <nav id="navigation" aria-label="Installer guides">
+      <h2>Start here</h2>
+      <a href="#start"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-book"></use></svg>Getting started</a>
+      <a href="#hardening"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-harden"></use></svg>Server hardening</a>
+      <h2>Server roles</h2>
+      <a href="#security"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-shield"></use></svg>Security server</a>
+      <a href="#application"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-server"></use></svg>Application server</a>
+      <a href="#load"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-pulse"></use></svg>Load testing server</a>
+      <h2>Operations</h2>
+      <a href="#logs"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-logs"></use></svg>Installation logs</a>
+      <a href="#upgrade"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-upgrade"></use></svg>Upgrade</a>
+      <a href="#reset"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-reset"></use></svg>Uninstall and reset</a>
+      <h2>Reference</h2>
+      <a href="#releases"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-tag"></use></svg>Release history</a>
+  </nav>
+  <main id="content" tabindex="-1">
+    <div class="crumbs"><a href="#start">Installer</a><span aria-hidden="true">/</span><span id="location">Getting started</span></div>
+    <div class="heading">
+       <h1><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-book"></use></svg><span>Getting started</span></h1>
+       <div class="actions"><button id="permalink" type="button" aria-label="Copy link to this guide"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-link"></use></svg><span>Copy link</span></button><button id="print" type="button" aria-label="Print guide"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-print"></use></svg><span>Print</span></button></div>
+    </div>
+    <div class="columns">
+      <div class="guides">
+        <article id="start" aria-label="Getting started"><p class="lede">Check your Linux server and review the changes Teleport would make before installation.</p>
+ <fieldset class="role-select"><legend>Server role</legend>
+ <label><input type="radio" name="role" value="security" checked><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-shield"></use></svg>Security</span></label><label><input type="radio" name="role" value="application" ><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-server"></use></svg>Applications</span></label><label><input type="radio" name="role" value="load" ><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-pulse"></use></svg>Load testing</span></label></fieldset>
+ <p class="role-purpose"><span id="role-note">Prepare a dedicated host for certificates, key protection and private DNS.</span> <a id="role-link" href="#security">Role guide <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></p>
+ <div class="steps">
+ <section><h2>Check the prerequisites</h2>
+ <p>From the root of a reviewed installer checkout, run this check as a regular user. It checks the local module checksum, Ubuntu version and Python installation.</p>
+ <div class="command"><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg></span><code>bash bootstrap/install.sh check</code><button type="button" class="copy" aria-label="Copy command"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
+ </section>
+ <section><h2>Preview the changes</h2>
+ <p>After you review the source, run the plan with administrator privileges. It inspects the host and asks APT to simulate the package changes.</p>
+ <div class="command"><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg></span><code>sudo bash bootstrap/install.sh plan</code><button type="button" class="copy" aria-label="Copy command"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
+ <details><summary>What should I look for?</summary><p>Check the proposed package versions, audit rule count and reboot flag. Review any report of password access for root or an inactive firewall. An unknown console or login result still needs independent verification.</p></details>
+ </section>
+ <section><h2>Review the hardening plan</h2>
+ <p>Confirm the recovery path and save the plan privately. Get approval for the specific host and changes before applying any configuration.</p>
+ <a class="next" href="#hardening">Server hardening <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></section></div></article>
+
+        <article id="hardening" aria-label="Server hardening" hidden><p class="lede">Start each server with an access review and a record of changes.</p>
+ <h2>Audit preview</h2><p>The current module checks Ubuntu 26.04 on x86-64. Use the local preview from a reviewed checkout. The bootstrap offers read-only checks.</p>
+ <div class="command"><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg></span><code>sudo bash bootstrap/install.sh plan</code><button type="button" class="copy" aria-label="Copy command"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
+ <h2>Review the proposed changes</h2>
+ <div class="table-scroll"><table><thead><tr><th scope="col">Area</th><th scope="col">What to check</th></tr></thead><tbody><tr><th scope="row">Packages</th><td>The Linux Audit daemon and its matching Ubuntu libraries. Investigate any unexpected update or removal.</td></tr><tr><th scope="row">Audit rules</th><td>File writes and permission changes for accounts, OpenSSH, sudo and firewall configuration.</td></tr><tr><th scope="row">Access</th><td>Check the effective SSH policy and a second administrative login. A server cannot confirm your ability to use an external console.</td></tr><tr><th scope="row">Recovery</th><td>Keep a separate recovery path and the current session open until a fresh login works.</td></tr></tbody></table></div>
+ <h2>Before making changes</h2>
+ <ol><li>Confirm the target and verify its SSH host key independently.</li><li>Test the recovery console, then verify a separate named administrator can sign in and use the required privileges.</li><li>Review the plan, scope and rollback procedure with the operator. Keep credentials out of the logs.</li></ol>
+ <p>Account enrolment, SSH lockdown and firewall changes remain manual. The bootstrap does not apply them.</p>
+ <a class="next" href="#logs">Review installation logs <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
+
+        <article id="security" aria-label="Security server" hidden><p class="lede">Keep key management and certificate services isolated from application deployments.</p>
+ <h2>Planned services</h2>
+ <div class="table-scroll"><table><thead><tr><th scope="col">Service</th><th scope="col">Responsibility</th></tr></thead><tbody><tr><th scope="row">Kubernetes</th><td>Run security workloads in a separate cluster with isolated administration and persistent storage.</td></tr><tr><th scope="row">Vault PKI</th><td>Issue and renew certificates under a separately controlled root authority.</td></tr><tr><th scope="row">OpenBao Transit</th><td>Protect wrapping keys under tightly scoped service permissions.</td></tr><tr><th scope="row">Crypto API</th><td>Require authenticated clients and authorise each operation for a specific key.</td></tr><tr><th scope="row">Envoy Gateway</th><td>Route private requests to the Crypto API using TLS passthrough so the API can verify the caller.</td></tr><tr><th scope="row">PowerDNS</th><td>Serve private zones to approved clients. Keep cluster service discovery on CoreDNS.</td></tr></tbody></table></div>
+ <h2>Recovery decisions</h2><p>Identify who can restore access when the issuer is down. Protect recovery material outside the cluster. Test authorised access, denied requests and recovery after a cold start before relying on these services.</p>
+ <p>Only the shared host checks are available in this preview.</p><a class="next" href="#start?role=security">Prepare a security server <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
+
+        <article id="application" aria-label="Application server" hidden><p class="lede">Use separate identities, configuration and data for each application environment.</p>
+ <h2>Planned platform</h2><div class="table-scroll"><table><thead><tr><th scope="col">Capability</th><th scope="col">Components</th></tr></thead><tbody><tr><th scope="row">Workloads</th><td>Kubernetes and containerd with policy enforcement and recoverable storage.</td></tr><tr><th scope="row">Delivery</th><td>BuildKit and a private registry with authenticated, verified TLS. Promote the reviewed image by digest.</td></tr><tr><th scope="row">Routing</th><td>Envoy Gateway with trusted HTTPS and explicit route permissions.</td></tr><tr><th scope="row">Scaling</th><td>KEDA and Kubernetes Metrics Server with workload requests and tested replica limits.</td></tr><tr><th scope="row">Monitoring</th><td>Prometheus, kube-state-metrics and gateway telemetry.</td></tr></tbody></table></div>
+ <h2>Release sequence</h2><ol><li><strong>Development</strong>, prove the build, image pull, route, authorisation and storage.</li><li><strong>Pilot</strong>, exercise scaling, dependency failures and rollback.</li><li><strong>Production</strong>, verify the approved image digest, release window and recovery plan.</li></ol>
+ <p>Provisioning and deployment are planned. Only shared host checks are available.</p><a class="next" href="#start?role=application">Prepare an application server <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
+
+        <article id="load" aria-label="Load testing server" hidden><p class="lede">Run test traffic from an isolated host so the generator does not compete with the application for resources.</p>
+ <h2>Proposed test boundaries</h2>
+ <div class="table-scroll"><table><thead><tr><th scope="col">Decision</th><th scope="col">Required evidence</th></tr></thead><tbody><tr><th scope="row">Target</th><td>Approved application, verified hostname, release version and route.</td></tr><tr><th scope="row">Limits</th><td>Named operator, time window, traffic ceiling, duration and stop thresholds.</td></tr><tr><th scope="row">Observability</th><td>Achieved request rate, dropped iterations, errors, latency and generator saturation.</td></tr><tr><th scope="row">Recovery</th><td>Confirm traffic has stopped and the target has returned to its expected state.</td></tr></tbody></table></div>
+ <h2>Before a run</h2><p>Keep routine performance tests in pilot. Production checks require separate approval and reviewed, side-effect-free routes. Verify the cancellation path and the hosting provider’s testing terms.</p>
+ <p>External load generation is planned. This preview cannot start a test.</p><a class="next" href="#start?role=load">Prepare a load testing server <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
+
+        <article id="logs" aria-label="Installation logs" hidden><p class="lede">Review installer activity on the host and compare it with an independently saved receipt.</p>
+ <h2>Where records are kept</h2>
+ <p>A plan prints its findings without creating an installer log. An approved audit application creates the following records.</p>
+ <div class="table-scroll"><table><thead><tr><th scope="col">Record</th><th scope="col">Location</th></tr></thead><tbody><tr><th scope="row">Installer history</th><td><code>/var/lib/teleport-installer/changes.jsonl</code></td></tr><tr><th scope="row">Linux Audit log</th><td><code>/var/log/audit/audit.log</code></td></tr><tr><th scope="row">Persistent policy</th><td><code>/etc/audit/rules.d/zz-teleport-host.rules</code></td></tr></tbody></table></div>
+ <h2>Verify an existing installation</h2><p>Use this after an authorised audit installation. The command checks the service, active rules, log permissions and installer history.</p>
+ <div class="command"><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg></span><code>sudo bash bootstrap/install.sh verify-audit</code><button type="button" class="copy" aria-label="Copy command"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
+ <h2>Check the saved receipt</h2><p>Set <code>SAVED_CHAIN</code> to the SHA-256 digest you retained independently for this host. A missing receipt or incomplete entry calls for investigation before retrying.</p>
+ <div class="command"><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg></span><code>sudo python3 -I -B modules/01-hardening/host_security.py verify-audit --anchor "$SAVED_CHAIN"</code><button type="button" class="copy" aria-label="Copy command"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
+ <p>Keep system logs private. Local hashes alone cannot prove that an administrator has preserved all events.</p><a class="next" href="#hardening">Review hardening checks <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
+
+        <article id="upgrade" aria-label="Upgrade" hidden><p class="lede">Prepare an upgrade while retaining a working recovery path.</p>
+ <h2>Before an upgrade</h2><ol><li>Inventory current services, package versions and security policies.</li><li>Save the last successful installer receipt and verify backups outside the host.</li><li>Compare the proposed release, signing identity and package changes with the approved maintenance scope.</li><li>Rehearse recovery and confirm administrative access before scheduling any interruption.</li></ol>
+ <h2>Current availability</h2><p>There is no signed upgrade package or automated upgrade command in this preview. Preserve the current installation until an approved upgrade path is available.</p><a class="next" href="#releases">Review release history <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
+
+        <article id="reset" aria-label="Uninstall and reset" hidden><p class="lede">Preserve host access, recovery material and application data when retiring a service.</p>
+ <h2>Choose the intended outcome</h2>
+ <div class="table-scroll"><table><thead><tr><th scope="col">Operation</th><th scope="col">Proposed scope</th></tr></thead><tbody><tr><th scope="row">Uninstall</th><td>Remove only installer-owned services. Keep security controls, logs, keys and persistent data.</td></tr><tr><th scope="row">Reset</th><td>Rebuild a specifically approved target after verifying backups and an independent recovery path. A destructive reset requires separate approval.</td></tr></tbody></table></div>
+ <h2>Before removal</h2><p>Stop reconciliation and dependent jobs, identify active certificates and data owners, and verify a restore in isolation. Retain audit evidence outside the server.</p>
+ <p>The preview has no removal or reset commands.</p><a class="next" href="#logs">Find the installation records <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
+
+        <article id="releases" aria-label="Release history" hidden><p class="lede">Check the status and scope of each installer version before use.</p>
+ <h2>0.1.0 <span class="flag">Development preview</span></h2>
+ <ul><li>Local prerequisite checks for Ubuntu 26.04 on x86-64.</li><li>Read-only audit planning with APT simulation.</li><li>Audit verification and independently stored receipt checks.</li></ul>
+ <h2>Distribution</h2><p>No signed release is available. The bundled checksum compares local files. Authenticating the publisher also requires a trusted release signature. Use a reviewed source checkout for evaluation.</p>
+ <h2>Planned</h2><p>Signed packages, SSH enrolment, firewall hardening, Kubernetes provisioning and role-specific installation remain in development.</p><a class="next" href="#start">Getting started <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
+      </div>
+      <aside>
+        <section class="checklist">
+          <h2><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-clipboard"></use></svg>Preflight checklist</h2>
+          <p class="counter"><span id="count">0 of 4</span> confirmed</p>
+          <progress max="4" value="0" aria-label="Preflight progress"></progress>
+          <div id="checks"></div>
+          <small>Manual checks for this tab only.</small>
+          <button id="clear" type="button" hidden><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-reset"></use></svg>Clear</button>
+        </section>
+        <section class="specs">
+          <h2>Preview requirements</h2>
+          <dl><dt>OS</dt><dd>Ubuntu 26.04</dd><dt>Architecture</dt><dd>x86-64</dd><dt>Runtime</dt><dd>Python 3.10+</dd></dl>
+        </section>
+        <section class="notice"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-info"></use></svg><div><strong>Source preview</strong><p>No signed package is available. Use a reviewed checkout for the commands in this guide.</p></div></section>
+      </aside>
+    </div>
+    <div id="feedback" role="status" class="sr"></div>
+    <noscript>Enable JavaScript to search the guides and use the checklist.</noscript>
+  </main>
+</div>
+</body>
+</html>
