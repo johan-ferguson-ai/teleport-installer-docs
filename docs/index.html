@@ -162,21 +162,21 @@
  <div class="notice"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-info"></use></svg><div><strong>Preview for dedicated test servers</strong><p>Finishing destroys the Kubernetes control plane and local etcd data. Use a disposable Ubuntu Server 26.04 x86-64 host first. The removal steps have been tested offline only.</p></div></div>
  <h2>1. Check the host</h2>
  <p>Use the provider console. Test an independent administrator login, verify a recoverable backup and pause Teleport activity. Keep the console open through the reboot. There is no password reset. If the original login no longer works, stop here.</p>
- <p>Compare both hashes with an independent copy before using the <a href="https://github.com/johan-ferguson-ai/teleport-installer-docs/releases/tag/uninstall-v0.1.0-preview.1">signed uninstall preview</a>. Run this block as root. It downloads to a new private directory and displays a plan without applying it.</p>
+ <p>Compare both hashes with an independent copy before using the <a href="https://github.com/johan-ferguson-ai/teleport-installer-docs/releases/tag/uninstall-v0.1.0-preview.2">signed uninstall preview</a>. Run this block as root. It downloads to a new private directory and displays a plan without applying it.</p>
  <div class="command download"><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg>Provider console</span><code>(
   set -eu
   umask 077
   [ "$(id -u)" = 0 ] || exit 1
   mkdir -m 700 /root/teleport-uninstall
   cd /root/teleport-uninstall
-  base='https://github.com/johan-ferguson-ai/teleport-installer-docs/releases/download/uninstall-v0.1.0-preview.1'
+  base='https://github.com/johan-ferguson-ai/teleport-installer-docs/releases/download/uninstall-v0.1.0-preview.2'
   for file in teleport-uninstall.pyz teleport-uninstall.pyz.sig allowed_signers; do
     curl -q -fsSL --proto '=https' --proto-redir '=https' \
       "$base/$file" -o "$file"
   done
   printf '%s\n' \
-    'ed7bea1d136767d83d634ee7645d49a20bf55b4fe2f2ff9bfcea48c355dca32a  allowed_signers' \
-    '5f5f666b646f1bac079903e6103ac5d6cd6259f498f63cdbf706427cfd7be680  teleport-uninstall.pyz' |
+    '4eecbf45957b4f816289b55d9712a08ac20b4e360f7a6c4c5412ba0d57a6160f  allowed_signers' \
+    'd3489dd0b195e2e0ce7cd12459767c7d19fd6979275c5d05f464e12cec0a5d67  teleport-uninstall.pyz' |
     sha256sum --check --strict -
   ssh-keygen -Y verify -f allowed_signers -I teleport-preview \
     -n teleport-installer -s teleport-uninstall.pyz.sig &lt; teleport-uninstall.pyz
@@ -204,6 +204,8 @@
 </article>
 
         <article id="releases" aria-label="Release history" hidden><p class="lede">Check the status and scope of each installer version before use.</p>
+ <h2>Uninstaller 0.1.0 <span class="flag">Preview 2</span></h2>
+ <p>The plan now recognises two root-owned directories installed by the Ubuntu kubelet package with mode 0775. It checks package ownership, group membership and access control lists before proceeding. The removal process still requires a separate SSH login and a verified backup.</p>
  <h2>Uninstaller 0.1.0 <span class="flag">Preview 1</span></h2>
  <p><a href="#reset">Uninstall and reset</a> covers the signed removal tool for Teleport-managed single-node test servers. Verify the recovery login before retiring access. This separate download leaves the existing installer unchanged.</p>
  <h2>0.2.0-preview.1 <span class="flag">Signed preview</span></h2>
