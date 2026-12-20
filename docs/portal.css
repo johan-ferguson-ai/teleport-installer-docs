@@ -61,6 +61,7 @@ kbd {font:12px/18px Consolas,monospace; background:var(--paper); border:1px soli
 .version .icon {width:16px}
 .version span,.flag {display:inline-block; color:var(--navy); padding:2px 8px; border-radius:3px; font-size:12px; font-weight:600; background:var(--gold)}
 .shell {display:grid; grid-template-columns:var(--width) minmax(0,1fr)}
+article#reset {scroll-margin-top:calc(var(--height) + 140px)}
 nav {background:var(--silver); padding:28px 13px; border-right:1px solid var(--line); position:sticky; top:var(--height); height:calc(100dvh - var(--height)); overflow-y:auto}
 nav h2 {color:var(--muted); font-size:12px; letter-spacing:.03em; padding:0 13px 8px; margin-top:26px}
 nav h2:first-child {margin-top:0}

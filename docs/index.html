@@ -157,13 +157,55 @@
  <h2>Before an upgrade</h2><ol><li>Inventory current services, package versions and security policies.</li><li>Save the last successful installer receipt and verify backups outside the host.</li><li>Compare the proposed release, signing identity and package changes with the approved maintenance scope.</li><li>Rehearse recovery and confirm administrative access before scheduling any interruption.</li></ol>
  <h2>Current availability</h2><p>The signed preview has no automated upgrade command. Preserve the current installation until an approved upgrade path is available.</p><a class="next" href="#releases">Review release history <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
 
-        <article id="reset" aria-label="Uninstall and reset" hidden><p class="lede">Preserve host access, recovery material and application data when retiring a service.</p>
- <h2>Choose the intended outcome</h2>
- <div class="table-scroll"><table><thead><tr><th scope="col">Operation</th><th scope="col">Proposed scope</th></tr></thead><tbody><tr><th scope="row">Uninstall</th><td>Remove only installer-owned services. Keep security controls, logs, keys and persistent data.</td></tr><tr><th scope="row">Reset</th><td>Rebuild a specifically approved target after verifying backups and an independent recovery path. A destructive reset requires separate approval.</td></tr></tbody></table></div>
- <h2>Before removal</h2><p>Stop reconciliation and dependent jobs, identify active certificates and data owners, and verify a restore in isolation. Retain audit evidence outside the server.</p>
- <p>The preview has no removal or reset commands.</p><a class="next" href="#logs">Find the installation records <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></article>
+        <article id="reset" aria-label="Uninstall and reset" hidden>
+ <p class="lede">Remove a Teleport-managed single-node cluster and retire its private connection. Keep Ubuntu, the original login, SSH host keys, Linux Audit and the container runtime.</p>
+ <div class="notice"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-info"></use></svg><div><strong>Preview for dedicated test servers</strong><p>Finishing destroys the Kubernetes control plane and local etcd data. Use a disposable Ubuntu Server 26.04 x86-64 host first. The removal steps have been tested offline only.</p></div></div>
+ <h2>1. Check the host</h2>
+ <p>Use the provider console. Test an independent administrator login, verify a recoverable backup and pause Teleport activity. Keep the console open through the reboot. There is no password reset. If the original login no longer works, stop here.</p>
+ <p>Compare both hashes with an independent copy before using the <a href="https://github.com/johan-ferguson-ai/teleport-installer-docs/releases/tag/uninstall-v0.1.0-preview.1">signed uninstall preview</a>. Run this block as root. It downloads to a new private directory and displays a plan without applying it.</p>
+ <div class="command download"><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg>Provider console</span><code>(
+  set -eu
+  umask 077
+  [ "$(id -u)" = 0 ] || exit 1
+  mkdir -m 700 /root/teleport-uninstall
+  cd /root/teleport-uninstall
+  base='https://github.com/johan-ferguson-ai/teleport-installer-docs/releases/download/uninstall-v0.1.0-preview.1'
+  for file in teleport-uninstall.pyz teleport-uninstall.pyz.sig allowed_signers; do
+    curl -q -fsSL --proto '=https' --proto-redir '=https' \
+      "$base/$file" -o "$file"
+  done
+  printf '%s\n' \
+    'ed7bea1d136767d83d634ee7645d49a20bf55b4fe2f2ff9bfcea48c355dca32a  allowed_signers' \
+    '5f5f666b646f1bac079903e6103ac5d6cd6259f498f63cdbf706427cfd7be680  teleport-uninstall.pyz' |
+    sha256sum --check --strict -
+  ssh-keygen -Y verify -f allowed_signers -I teleport-preview \
+    -n teleport-installer -s teleport-uninstall.pyz.sig &lt; teleport-uninstall.pyz
+  /usr/bin/python3 -I -B ./teleport-uninstall.pyz plan
+)</code><button type="button" class="copy" aria-label="Copy verified uninstall download and plan"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
+ <p>Save the plan code privately. Verify the node name, backup and removal scope. Additional workloads, volumes or different installer files require a separate review.</p>
+ <h2>2. Test recovery access</h2>
+ <p>Replace <code>ADMIN_IP</code> with the public IPv4 address of your workstation, <code>LOGIN</code> with the original administrator name and <code>PLAN_CODE</code> with the code you reviewed. The original account must already permit password SSH and have root or noninteractive sudo access.</p>
+ <div class="command download"><span>Provider console</span><code>/usr/bin/python3 -I -B /root/teleport-uninstall/teleport-uninstall.pyz prepare \
+  --source ADMIN_IP --login LOGIN --confirm PLAN_CODE --console-verified</code><button class="copy" type="button" aria-label="Copy recovery trial command"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
+ <p>For 15 minutes the firewall accepts SSH from that one address. Open a fresh SSH session from that workstation using the original account. Check the server fingerprint against the provider console. Keep the console open and close the old Teleport SSH sessions.</p>
+ <h3>Cancel before removal</h3>
+ <p>If the fresh login fails, use the console to restore the private policy. The temporary firewall entry expires after 15 minutes. Cancel also removes the temporary SSH configuration.</p>
+ <div class="command download"><span>Provider console</span><code>/usr/bin/python3 -I -B /root/teleport-uninstall/teleport-uninstall.pyz cancel</code><button class="copy" type="button" aria-label="Copy cancellation command"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
+ <h2>3. Finish from the new SSH session</h2>
+ <p>This step is irreversible. Replace <code>PLAN_CODE</code> again. If you signed in as root, omit the sudo prefix. The program rechecks the plan and source before removing Kubernetes, the managed accounts, rotation service and WireGuard connection.</p>
+ <div class="command download"><span>Original administrator SSH session</span><code>sudo -n --preserve-env=SSH_CONNECTION -- /usr/bin/python3 -I -B \
+  /root/teleport-uninstall/teleport-uninstall.pyz finish \
+  --confirm PLAN_CODE --backup-verified</code><button class="copy" type="button" aria-label="Copy removal command"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
+ <p>After a confirmed completion, reboot from the provider console. If interrupted, inspect the progress record in the root-only <code>/root/teleport-retired-PLAN_CODE</code> directory. Do not repeat a partially completed removal. Protect that directory because it contains former management credentials and audit records.</p>
+ <h2>4. Verify and enroll again</h2>
+ <div class="command download"><span>Provider console after reboot</span><code>/usr/bin/python3 -I -B /root/teleport-uninstall/teleport-uninstall.pyz verify</code><button class="copy" type="button" aria-label="Copy post-reboot verification command"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
+ <p>Retest SSH from the same address. The enrollment firewall keeps SSH restricted to that address. Use a Teleport controller with reset handoff support. The server tool has no access to your Teleport database or laptop keys. Clear the old registration separately before selecting <strong>Servers → Add server</strong>.</p>
+ <a class="next" href="#start">Return to getting started <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a>
+</article>
 
         <article id="releases" aria-label="Release history" hidden><p class="lede">Check the status and scope of each installer version before use.</p>
+ <h2>Uninstaller 0.1.0 <span class="flag">Preview 1</span></h2>
+ <p><a href="#reset">Uninstall and reset</a> covers the signed removal tool for Teleport-managed single-node test servers. Verify the recovery login before retiring access. This separate download leaves the existing installer unchanged.</p>
  <h2>0.2.0-preview.1 <span class="flag">Signed preview</span></h2>
  <p><a href="https://github.com/johan-ferguson-ai/teleport-installer-docs/releases/tag/v0.2.0-preview.1">View the release and four download files</a></p>
  <ul><li>Run the standalone Python archive directly on the server.</li><li>Check a read-only plan before approving audit or access changes.</li><li>Review installer change records against an independently stored receipt.</li></ul>
