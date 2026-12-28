@@ -14,13 +14,13 @@ install_teleport_base() (
     dir=$(mktemp -d /run/teleport-linux.XXXXXXXX)
     trap 'rm -f -- "$dir/base.pyz" "$dir/signers" "$dir/base.sha256.sig"; rmdir -- "$dir"' EXIT
     cd "$dir"
-    base='https://johan-ferguson-ai.github.io/teleport-installer-docs/server/f212ee019c9d2ab760d3e5be420e4611c6c1f160c7d2825377036e7eda6795ef'
+    base='https://johan-ferguson-ai.github.io/teleport-installer-docs/server/5336a72fe80a04f605a038c465be824cf32f2843612b47fd8ed0935d04a5b431'
     echo 'Downloading the signed Teleport Base server installer.'
     for file in base.pyz signers base.sha256.sig; do
         curl -q -fsS --proto '=https' --max-time 60 --max-filesize 524288 "$base/$file" -o "$file"
     done
-    printf '%s\n' 'f212ee019c9d2ab760d3e5be420e4611c6c1f160c7d2825377036e7eda6795ef  base.pyz' '8ed7d2cd5f655b8f348a27c8b84ec9406d6a8917c86b8f50b1ec1894de1c288c  signers' | sha256sum --check --strict --status -
-    printf '%s' 'f212ee019c9d2ab760d3e5be420e4611c6c1f160c7d2825377036e7eda6795ef' | ssh-keygen -Y verify -f signers -I teleport-base -n teleport-base-v1 -s base.sha256.sig
+    printf '%s\n' '5336a72fe80a04f605a038c465be824cf32f2843612b47fd8ed0935d04a5b431  base.pyz' '25097dbb4da8b82eb9a63292255b67d7150ffced3054366e6f7e9472ce9f4156  signers' | sha256sum --check --strict --status -
+    printf '%s' '5336a72fe80a04f605a038c465be824cf32f2843612b47fd8ed0935d04a5b431' | ssh-keygen -Y verify -f signers -I teleport-base -n teleport-base-v1 -s base.sha256.sig
     /usr/bin/python3 -I -B "$dir/base.pyz" install
 )
 install_teleport_base
