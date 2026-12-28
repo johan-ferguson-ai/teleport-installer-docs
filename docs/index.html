@@ -86,7 +86,9 @@
  <p>The <a href="./install.sh">installer</a> verifies the signed Linux package, prepares audit logging, disables supported swap files, installs WireGuard tools and creates the server identity. SSH and firewall rules stay unchanged during installation.</p>
  <h2>Onboard when ready</h2>
  <p>Keep the single-use invitation private. It expires after 24 hours. To replace an unused invitation, repeat the install command on the same host. This invalidates the previous invitation.</p>
- <p>From the same public source address, open the server in Teleport, choose <strong>Onboarding</strong> and select <strong>Use installation invitation</strong>. Enter the server IP and paste the invitation. Keep the SSH session and provider console available. Public SSH closes only after the private link passes its checks.</p>
+ <p>From the same public source address, open the server in Teleport, choose <strong>Onboarding</strong> and select <strong>Use installation invitation</strong>. Enter the server IP and paste the invitation. Keep the public SSH session and provider console available. Onboarding configures WireGuard and leaves public SSH open.</p>
+ <p>On the Teleport PC, open <strong>Open-PrivatePuTTY.cmd</strong> from the workspace. Enter the server IP address and sign in as root in PuTTY. Leave that session connected. Select <strong>Check private access</strong> in Teleport, then open the web terminal. Wait for its prompt and close it.</p>
+ <p>Once both logins pass, reboot from private PuTTY when ready. Reconnect with private PuTTY and repeat the web terminal check. Public SSH stays open until you separately approve closing it.</p>
  <h2>Separate read-only audit preview</h2>
  <p>The older steps below run an audit plan only. Skip them if you installed Base above.</p>
  <fieldset class="role-select"><legend>Server role</legend>
