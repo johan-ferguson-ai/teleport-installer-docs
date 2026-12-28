@@ -8,26 +8,14 @@
   <title>Prepare a server · Teleport Base</title>
   <link rel="icon" href="../../icon.png">
   <link rel="stylesheet" href="base.css">
-  <script src="base.js" defer></script>
 </head>
 <body>
   <header><a href="../../"><img src="../../teleport.png" width="142" height="24" alt="Teleport"></a><span>Base / Preview</span></header>
   <main>
     <p class="eyebrow">PRIVATE SERVER SETUP</p>
     <h1>Prepare a server</h1>
-    <p id="intro">Start the Base runner on your Windows workstation. It opens this page with a temporary invitation for the selected server.</p>
-    <noscript>Enable JavaScript to prepare the command in your browser.</noscript>
-    <section hidden id="pair">
-      <h2>Run once in your trusted root SSH session</h2>
-      <p>Use a fresh Ubuntu 26.04 x86-64 server. Keep the provider console available. After private access passes its checks, the installer blocks public SSH.</p>
-      <div class="panel">
-        <div class="bar"><span>Shell</span><button type="button" disabled>Copy command</button></div>
-        <pre tabindex="0"><code></code></pre>
-      </div>
-      <p id="status" role="status"></p>
-      <p>Leave the SSH session and runner open. The runner transfers the signed package privately and verifies access over WireGuard. Follow progress on the workstation.</p>
-    </section>
-    <footer><a href="bootstrap.py">Review the bootstrap source</a><a href="../../">Installer guide</a></footer>
+    <p>Base now installs directly over SSH. The server issues the invitation after installation.</p>
+    <p><a href="../../#start">Get the server installation command</a></p>
   </main>
 </body>
 </html>

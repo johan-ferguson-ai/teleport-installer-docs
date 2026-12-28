@@ -79,8 +79,16 @@
     </div>
     <div class="columns">
       <div class="guides">
-        <article id="start" aria-label="Getting started"><p class="lede">Run a read-only security check on your server before installing Teleport.</p>
- <p>For the <a href="./base/v1/">one-command Base preview</a>, open the invitation from your workstation runner. The audit steps below are separate.</p>
+        <article id="start" aria-label="Getting started"><p class="lede">Install Teleport Base directly on a fresh Ubuntu 26.04 x86-64 server.</p>
+ <h2>Install over SSH</h2>
+ <p>Sign in as root over a trusted SSH connection on port 22. Run this command once on the server. The installation runs independently of Teleport and your workstation.</p>
+ <div class="command"><code>curl -fsS https://johan-ferguson-ai.github.io/teleport-installer-docs/install.sh | bash</code><button type="button" class="copy" aria-label="Copy server installation command"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy</span></button></div>
+ <p>The <a href="./install.sh">installer</a> verifies the signed Linux package, prepares audit logging, disables supported swap files, installs WireGuard tools and creates the server identity. SSH and firewall rules stay unchanged during installation.</p>
+ <h2>Onboard when ready</h2>
+ <p>Keep the single-use invitation private. It expires after 24 hours. To replace an unused invitation, repeat the install command on the same host. This invalidates the previous invitation.</p>
+ <p>From the same public source address, open the server in Teleport, choose <strong>Onboarding</strong> and select <strong>Use installation invitation</strong>. Enter the server IP and paste the invitation. Keep the SSH session and provider console available. Public SSH closes only after the private link passes its checks.</p>
+ <h2>Separate read-only audit preview</h2>
+ <p>The older steps below run an audit plan only. Skip them if you installed Base above.</p>
  <fieldset class="role-select"><legend>Server role</legend>
  <label><input type="radio" name="role" value="security" checked><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-shield"></use></svg>Security</span></label><label><input type="radio" name="role" value="application" ><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-server"></use></svg>Applications</span></label><label><input type="radio" name="role" value="load" ><span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-pulse"></use></svg>Load testing</span></label></fieldset>
  <p class="role-purpose"><span id="role-note">Prepare a dedicated host for certificates, key protection and private DNS.</span> <a id="role-link" href="#security">Role guide <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></p>
