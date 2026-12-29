@@ -8,12 +8,24 @@ install_teleport_base() (
         echo 'Use a trusted root SSH session.' >&2
         exit 1
     fi
-    for tool in python3 curl sha256sum ssh-keygen; do
+    for tool in python3 curl sha256sum ssh-keygen find; do
         command -v "$tool" >/dev/null || { echo "Missing tool $tool" >&2; exit 1; }
     done
     dir=$(mktemp -d /run/teleport-linux.XXXXXXXX)
-    trap 'rm -f -- "$dir/base.pyz" "$dir/signers" "$dir/base.sha256.sig"; rmdir -- "$dir"' EXIT
-    cd "$dir"
+    readonly dir
+    cd -- "$dir"
+    cleanup() {
+        local result=$?
+        trap - EXIT
+        # Tools can leave caches here. Stay inside the original private directory.
+        if [[ "$dir" == /run/teleport-linux.???????? && ! -L "$dir" && -O . && . -ef "$dir" ]] &&
+           find -P . -xdev -depth -mindepth 1 -delete && cd / && rmdir -- "$dir"; then
+            exit "$result"
+        fi
+        echo "Temporary files remain in $dir." >&2
+        exit "$result"
+    }
+    trap cleanup EXIT
     base='https://johan-ferguson-ai.github.io/teleport-installer-docs/server/0ec7927e8ac4736abfd6476a555c0f3fa2aca27a1cfefb8654b39bee0dc13b0f'
     echo 'Downloading the signed Teleport Security Kubernetes installer.'
     for file in base.pyz signers base.sha256.sig; do
