@@ -7,6 +7,7 @@ setup_access() {
     export PATH=/usr/sbin:/usr/bin:/sbin:/bin
     . /etc/os-release
     [[ $EUID == 0 && $ID == ubuntu && $VERSION_ID == 26.04 && $(dpkg --print-architecture) == amd64 ]] || { echo "Use root on Ubuntu 26.04 amd64."; exit 1; }
+    if [[ -e /run/reboot-required ]]; then echo "Ubuntu needs a reboot. Preparing private APT access only."; fi
     export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l
     if ! (command -v git && command -v setfacl && command -v gpgv) >/dev/null; then apt-get -o APT::Update::Error-Mode=any update; apt-get -o DPkg::Lock::Timeout=180 -y --no-remove --no-install-recommends install git acl gpgv; fi
     umask 077
@@ -23,6 +24,7 @@ setup_access() {
     export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0
     export GIT_SSH_COMMAND="ssh -F /dev/null -oBatchMode=yes -oIdentitiesOnly=yes -oIdentityAgent=none -oStrictHostKeyChecking=yes -oGlobalKnownHostsFile=/dev/null -oUserKnownHostsFile=/var/lib/teleport-packages/access/hosts -oHostKeyAlgorithms=ssh-ed25519 -oConnectTimeout=8 -i /var/lib/teleport-packages/access/read"
     git init --bare -q feed
+    echo "Checking private package access."
     if ! git ls-remote --exit-code $remote refs/heads/main >/dev/null 2>&1; then
         [[ $2 != resume ]] || { echo "Package key unavailable. Check this server in Teleport."; exit 1; }
         python3 -I -B - "$2" <<'REQUEST'
@@ -59,9 +61,11 @@ if __name__ == "__main__":
         sys.exit("Could not sign the package request. Check the setup command and server SSH keys.")
 REQUEST
         timeout 900 bash -c "until git ls-remote --exit-code $remote refs/heads/main >/dev/null 2>&1; do sleep 10; done" || { echo "Access timed out. Start APT setup again in Teleport."; exit 1; }; fi
+    echo "Downloading and verifying the signed packages. Wait for APT setup to finish."
     timeout 180 git --git-dir=feed fetch -q --depth=1 --no-tags $remote refs/heads/main
     git --git-dir=feed cat-file blob FETCH_HEAD:source.sh >setup
     echo "4c0d0622d53ac746fcf770e8a33ae85eb963ca73ceef03a0f44673bd34ac7165  setup" | sha256sum --check --strict --status -
     bash "$PWD/setup" setup
+    if [[ -e /run/reboot-required ]]; then echo "Reboot now, reconnect as root, then run the apt install command from Teleport."; fi
 }
 setup_access "$@" </dev/null
